@@ -37,4 +37,7 @@ protected:
 protected:
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<AHNKProjectile> ProjectileClass;
+	
+	UPROPERTY(EditDefaultsOnly)
+	float MaxRange = 1000.f;
 };

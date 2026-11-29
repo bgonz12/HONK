@@ -11,6 +11,7 @@
 #include "Inventory/Item/HNKItemInstance.h"
 
 // Engine Includes
+#include "MaterialPropertyHelpers.h"
 #include "Inventory/Equipment/HNKEquipmentComponent.h"
 #include "Inventory/Equipment/HNKEquipmentComponentInterface.h"
 #include "Inventory/Equipment/HNKEquipmentInstance.h"
@@ -21,6 +22,9 @@ UHNKInventoryComponent::UHNKInventoryComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 	
 	SetIsReplicatedByDefault(true);
+	
+	// Allows UHNKItemInstance uobjects to be replicated
+	bReplicateUsingRegisteredSubObjectList = true;
 }
 
 void UHNKInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -75,6 +79,8 @@ int32 UHNKInventoryComponent::AddItem(const FHNKItemDefinitionStack& InItemDefSt
 				return false;
 			}
 			
+			AddReplicatedSubObject(ItemInstance);
+			
 			ItemInstance->Initialize(InItemDefStack.ItemDef);
 			
 			FHNKItemInstanceStack NewItemStack;
@@ -84,6 +90,8 @@ int32 UHNKInventoryComponent::AddItem(const FHNKItemDefinitionStack& InItemDefSt
 			
 			Items.Add(NewItemStack);
 			
+			OnInventoryItemAdded.Broadcast(this, ItemInstance);
+			
 			LastAddedItemIndex = Items.Num() - 1;
 		}
 	}
@@ -92,7 +100,7 @@ int32 UHNKInventoryComponent::AddItem(const FHNKItemDefinitionStack& InItemDefSt
 	return LastAddedItemIndex;
 }
 
-bool UHNKInventoryComponent::RemoveItem(int32 ItemIndex, int32 Count)
+bool UHNKInventoryComponent::RemoveItem(UHNKItemInstance* ItemInstance, int32 Count)
 {
 	AActor* MyOwner = GetOwner();
 	if (!MyOwner || !MyOwner->HasAuthority())
@@ -100,33 +108,9 @@ bool UHNKInventoryComponent::RemoveItem(int32 ItemIndex, int32 Count)
 		return false;
 	}
 	
-	if (Items.IsValidIndex(ItemIndex))
-	{
-		if (Count < 0 || Count >= Items[ItemIndex].Count)
-		{
-			Items.RemoveAt(ItemIndex);
-			OnRep_Items();
-			return true;
-		}
-		else
-		{
-			Items[ItemIndex].Count -= Count;
-			return true;
-		}
-	}
-	
-	return false;
-}
-
-void UHNKInventoryComponent::ServerDropItem_Implementation(int32 ItemIndex)
-{
-	DropItem(ItemIndex);
-}
-
-bool UHNKInventoryComponent::DropItem(int32 ItemIndex)
-{
-	AActor* MyOwner = GetOwner();
-	if (!MyOwner || !MyOwner->HasAuthority())
+	FHNKItemInstanceStack ItemStack;
+	int32 ItemIndex = -1;
+	if (!FindItemStackByInstance(ItemInstance, ItemStack, ItemIndex))
 	{
 		return false;
 	}
@@ -136,7 +120,46 @@ bool UHNKInventoryComponent::DropItem(int32 ItemIndex)
 		return false;
 	}
 	
-	const UHNKItemFragment_WorldRepresentation* Fragment = Cast<UHNKItemFragment_WorldRepresentation>(Items[ItemIndex].ItemInstance->FindFragmentByClass(UHNKItemFragment_WorldRepresentation::StaticClass()));
+	if (Count < 0 || Count >= Items[ItemIndex].Count)
+	{
+		Items.RemoveAt(ItemIndex);
+		OnInventoryItemRemoved.Broadcast(this, ItemInstance);
+		OnRep_Items();
+	}
+	else
+	{
+		Items[ItemIndex].Count -= Count;
+	}
+	
+	return true;
+}
+
+void UHNKInventoryComponent::Server_DropItem_Implementation(UHNKItemInstance* ItemInstance)
+{
+	DropItem(ItemInstance);
+}
+
+bool UHNKInventoryComponent::DropItem(UHNKItemInstance* ItemInstance)
+{
+	AActor* MyOwner = GetOwner();
+	if (!MyOwner || !MyOwner->HasAuthority())
+	{
+		return false;
+	}
+	
+	FHNKItemInstanceStack ItemStack;
+	int32 ItemIndex = -1;
+	if (!FindItemStackByInstance(ItemInstance, ItemStack, ItemIndex))
+	{
+		return false;
+	}
+	
+	if (!Items.IsValidIndex(ItemIndex))
+	{
+		return false;
+	}
+	
+	const UHNKItemFragment_WorldRepresentation* Fragment = Cast<UHNKItemFragment_WorldRepresentation>(ItemInstance->FindFragmentByClass(UHNKItemFragment_WorldRepresentation::StaticClass()));
 	if (!Fragment || !Fragment->bCanBeDropped || !Fragment->ItemDropClass)
 	{
 		return false;
@@ -144,7 +167,7 @@ bool UHNKInventoryComponent::DropItem(int32 ItemIndex)
 	
 	if (UHNKEquipmentComponent* EquipmentComponent = UHNKInventoryStatics::GetEquipmentComponentFromActor(GetOwner()))
 	{
-		if (UHNKEquipmentInstance* EquipmentInstance = EquipmentComponent->FindEquipmentByItemInstance(Items[ItemIndex].ItemInstance))
+		if (UHNKEquipmentInstance* EquipmentInstance = EquipmentComponent->FindEquipmentByItemInstance(ItemInstance))
 		{
 			EquipmentComponent->UnequipItem(EquipmentInstance);
 		}
@@ -165,20 +188,20 @@ bool UHNKInventoryComponent::DropItem(int32 ItemIndex)
 	AHNKItemDrop* ItemDrop = World->SpawnActor<AHNKItemDrop>(Fragment->ItemDropClass, DropTransform);
 	
 	FHNKItemDefinitionStack ItemDefStack;
-	ItemDefStack.ItemDef = Items[ItemIndex].ItemInstance->ItemDef;
+	ItemDefStack.ItemDef = ItemInstance->ItemDef;
 	ItemDefStack.Count = Items[ItemIndex].Count;
 	ItemDrop->SetItemStack(ItemDefStack);
 
-	RemoveItem(ItemIndex);
+	RemoveItem(ItemInstance);
 	return true;
 }
 
-void UHNKInventoryComponent::ServerUseItem_Implementation(int32 ItemIndex)
+void UHNKInventoryComponent::Server_UseItem_Implementation(UHNKItemInstance* ItemInstance)
 {
-	UseItem(ItemIndex);
+	UseItem(ItemInstance);
 }
 
-bool UHNKInventoryComponent::UseItem(int32 ItemIndex)
+bool UHNKInventoryComponent::UseItem(UHNKItemInstance* ItemInstance)
 {
 	AActor* MyOwner = GetOwner();
 	if (!MyOwner || !MyOwner->HasAuthority())
@@ -186,22 +209,22 @@ bool UHNKInventoryComponent::UseItem(int32 ItemIndex)
 		return false;
 	}
 	
-	if (!Items.IsValidIndex(ItemIndex))
+	if (!ItemInstance)
 	{
 		return false;
 	}
 	
-	const UHNKItemFragment_Useable* Fragment = Cast<UHNKItemFragment_Useable>(Items[ItemIndex].ItemInstance->FindFragmentByClass(UHNKItemFragment_Useable::StaticClass()));
+	const UHNKItemFragment_Useable* Fragment = Cast<UHNKItemFragment_Useable>(ItemInstance->FindFragmentByClass(UHNKItemFragment_Useable::StaticClass()));
 	if (!Fragment)
 	{
 		return false;
 	}
 	
-	const bool bSuccess = Fragment->Use(GetOwner(), Items[ItemIndex].ItemInstance);
+	const bool bSuccess = Fragment->Use(GetOwner(), ItemInstance);
 	
 	if (bSuccess && Fragment->bConsumeOnUse)
 	{
-		RemoveItem(ItemIndex, 1);
+		RemoveItem(ItemInstance, 1);
 	}
 	
 	return bSuccess;
@@ -235,6 +258,23 @@ bool UHNKInventoryComponent::FindAllItemInstances(TSubclassOf<UHNKItemDefinition
 	}
 	
 	return bSuccess;
+}
+
+bool UHNKInventoryComponent::FindItemStackByInstance(UHNKItemInstance* ItemInstance, FHNKItemInstanceStack& OutItemStack, int32& OutItemIndex)
+{
+	for (int32 I = 0; I < Items.Num(); ++I)
+	{
+		const FHNKItemInstanceStack& Stack = Items[I];
+		
+		if (ItemInstance == Stack.ItemInstance)
+		{
+			OutItemStack = Stack;
+			OutItemIndex = I;
+			return true;
+		}
+	}
+	
+	return false;
 }
 
 void UHNKInventoryComponent::OnRep_Items()

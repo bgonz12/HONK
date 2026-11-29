@@ -18,6 +18,8 @@ UHNKEquipmentComponent::UHNKEquipmentComponent()
 	PrimaryComponentTick.bCanEverTick = false;
 	
 	SetIsReplicatedByDefault(true);
+	
+	// Allows UHNKEquipmentInstance uobjects to be replicated
 	bReplicateUsingRegisteredSubObjectList = true;
 }
 

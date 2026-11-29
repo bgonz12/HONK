@@ -11,8 +11,11 @@
 #include "HNKInventoryComponent.generated.h"
 
 class UHNKItemDefinition;
+class UHNKItemInstance;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHNKOnInventoryChanged, UHNKInventoryComponent*, InventoryComponent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHNKOnInventoryItemAdded, UHNKInventoryComponent*, InventoryComponent, UHNKItemInstance*, ItemInstance);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHNKOnInventoryItemRemoved, UHNKInventoryComponent*, InventoryComponent, UHNKItemInstance*, ItemInstance);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class HONK_API UHNKInventoryComponent : public UActorComponent
@@ -30,25 +33,28 @@ public:
 	int32 AddItem(const FHNKItemDefinitionStack& InItemDefStack);
 	
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	bool RemoveItem(int32 ItemIndex, int32 Count = -1);
+	bool RemoveItem(UHNKItemInstance* ItemInstance, int32 Count = -1);
 	
 	UFUNCTION(Server, Reliable, BlueprintCallable, Category = "Interaction")
-	void ServerDropItem(int32 ItemIndex);
+	void Server_DropItem(UHNKItemInstance* ItemInstance);
 	
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	bool DropItem(int32 ItemIndex);
+	bool DropItem(UHNKItemInstance* ItemInstance);
 
 	UFUNCTION(Server, Reliable, BlueprintCallable, Category = "Interaction")
-	void ServerUseItem(int32 ItemIndex);
+	void Server_UseItem(UHNKItemInstance* ItemInstance);
 	
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	bool UseItem(int32 ItemIndex);
+	bool UseItem(UHNKItemInstance* ItemInstance);
 	
 	UFUNCTION(BlueprintCallable, Category = "Helper Functions")
 	bool FindItemInstance(TSubclassOf<UHNKItemDefinition> ItemDef, FHNKItemInstanceStack& ItemInstanceStack) const;
 	
 	UFUNCTION(BlueprintCallable, Category = "Helper Functions")
 	bool FindAllItemInstances(TSubclassOf<UHNKItemDefinition> ItemDef, TArray<FHNKItemInstanceStack>& ItemInstanceStacks) const;
+	
+	UFUNCTION(BlueprintCallable, Category = "Helper Functions")
+	bool FindItemStackByInstance(UHNKItemInstance* ItemInstance, FHNKItemInstanceStack& OutItemStack, int32& OutItemIndex);
 	
 protected:
 	UFUNCTION()
@@ -59,8 +65,17 @@ protected:
 	bool GetDropTransform(FTransform& OutTransform) const;
 	
 protected:
+	/** Fired when an Items array has changed. Fired on both server and clients after OnRep. */
 	UPROPERTY(BlueprintAssignable, Category = "Inventory")
 	FHNKOnInventoryChanged OnInventoryChanged;
+	
+	/** Fired when an Item Instance is added to the inventory. Only fired on the server. */
+	UPROPERTY(BlueprintAssignable, Category = "Inventory")
+	FHNKOnInventoryItemAdded OnInventoryItemAdded;
+
+	/** Fired when an Item Instance is removed from the inventory. Only fired on the server. */
+	UPROPERTY(BlueprintAssignable, Category = "Inventory")
+	FHNKOnInventoryItemRemoved OnInventoryItemRemoved;
 	
 	UPROPERTY(ReplicatedUsing=OnRep_Items, VisibleInstanceOnly, BlueprintReadWrite)
 	TArray<FHNKItemInstanceStack> Items;

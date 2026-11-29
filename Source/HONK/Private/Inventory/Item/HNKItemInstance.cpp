@@ -6,6 +6,21 @@
 #include "Inventory/Item/HNKItemDefinition.h"
 #include "Inventory/ItemFragment/HNKItemFragment.h"
 
+// Engine Includes
+#include "Net/UnrealNetwork.h"
+
+void UHNKItemInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	
+	DOREPLIFETIME(UHNKItemInstance, ItemDef);
+}
+
+bool UHNKItemInstance::IsSupportedForNetworking() const
+{
+	return true;
+}
+
 void UHNKItemInstance::Initialize(TSubclassOf<UHNKItemDefinition> InItemDef)
 {
 	if (!InItemDef)

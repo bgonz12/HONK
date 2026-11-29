@@ -62,26 +62,26 @@ void UHNKGameplayAbility_FireProjectile::ActivateAbility(const FGameplayAbilityS
 	{
 		if (AGameplayAbilityTargetActor_SingleLineTrace* TargetActorSingleLineTrace = Cast<AGameplayAbilityTargetActor_SingleLineTrace>(TargetActor))
 		{
-			// Calculate spawn transform
+			// Start calculating spawn transform
 			FVector CameraLocation = FVector::ZeroVector;
 			FRotator CameraRotation = FRotator::ZeroRotator;
 			OwnerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
 		
-			FVector AimLocation = CameraLocation + UKismetMathLibrary::GetForwardVector(CameraRotation) * 8000.f;
-	
+			// Adding an extra 2000.f to account for the camera distance
+			FVector AimLocation = CameraLocation + UKismetMathLibrary::GetForwardVector(CameraRotation) * (MaxRange + 2000.f);
 			FTransform SpawnTransform = FTransform::Identity;
 			GetSpawnTransform(AimLocation, SpawnTransform);
 			
-			// Provide SpawnTransform to TargetActor
+			// Provide SpawnTransform and MaxRan to TargetActor so it can perform the line trace
 			TargetActorSingleLineTrace->StartLocation.LocationType = EGameplayAbilityTargetingLocationType::LiteralTransform;
 			TargetActorSingleLineTrace->StartLocation.LiteralTransform = SpawnTransform;
-			TargetActorSingleLineTrace->MaxRange = 8000.f;
+			TargetActorSingleLineTrace->MaxRange = MaxRange;
 		
 			AbilityTask->FinishSpawningActor(this, TargetActor);
 		}
 	}
 	
-	// Activate on both server and client
+	// Activate task on both server and client
 	if (AbilityTask)
 	{
 		AbilityTask->ReadyForActivation();

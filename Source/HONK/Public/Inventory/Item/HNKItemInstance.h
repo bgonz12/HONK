@@ -16,12 +16,17 @@ class UHNKItemDefinition;
 /**
  * 
  */
-UCLASS()
+UCLASS(BlueprintType)
 class HONK_API UHNKItemInstance : public UObject
 {
 	GENERATED_BODY()
 	
 public:
+	//~Begin UObject
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual bool IsSupportedForNetworking() const override;
+	//~End UObject
+	
 	UFUNCTION(BlueprintCallable, Category = "Item Initialization")
 	void Initialize(TSubclassOf<UHNKItemDefinition> InItemDef);
 	
@@ -35,7 +40,7 @@ public:
 	const UHNKItemFragment* FindFragmentByClass(const TSubclassOf<UHNKItemFragment> ItemFragmentClass);
 	
 public:
-	UPROPERTY(BlueprintReadOnly)
+	UPROPERTY(Replicated, BlueprintReadOnly)
 	TSubclassOf<UHNKItemDefinition> ItemDef;
 	
 	UPROPERTY(BlueprintReadOnly)
