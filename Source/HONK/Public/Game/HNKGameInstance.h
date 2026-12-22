@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AdvancedFriendsGameInstance.h"
+#include "GameplayTagContainer.h"
 #include "Engine/GameInstance.h"
 #include "HNKGameInstance.generated.h"
 
@@ -15,4 +16,7 @@ class HONK_API UHNKGameInstance : public UAdvancedFriendsGameInstance
 {
 	GENERATED_BODY()
 	
+protected:
+	UPROPERTY(BlueprintReadOnly, VisibleAnywhere)
+	FGameplayTag CurrentLevelTag;
 };

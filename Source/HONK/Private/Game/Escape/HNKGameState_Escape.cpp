@@ -9,7 +9,7 @@
 // Engine Includes
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
-#include "Save/HNKSaveGame_Session.h"
+#include "Save/HNKSaveGame_Tour.h"
 
 void AHNKGameState_Escape::SetTimeRemaining(float InTimeRemaining)
 {
@@ -51,19 +51,19 @@ void AHNKGameState_Escape::Server_PlayerUnreadyUp(APlayerController* PlayerContr
 
 void AHNKGameState_Escape::SaveObject(USaveGame* SaveGame)
 {
-	if (UHNKSaveGame_Session* SessionSave = Cast<UHNKSaveGame_Session>(SaveGame))
+	if (UHNKSaveGame_Tour* SessionSave = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
-		SessionSave->CurrentDay = CurrentDay;
-		SessionSave->CurrentMoney = CurrentMoney;
+		//SessionSave->CurrentDay = CurrentDay;
+		//SessionSave->CurrentMoney = CurrentMoney;
 	}
 }
 
 void AHNKGameState_Escape::LoadObject(USaveGame* SaveGame)
 {
-	if (UHNKSaveGame_Session* SessionSave = Cast<UHNKSaveGame_Session>(SaveGame))
+	if (UHNKSaveGame_Tour* SessionSave = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
-		CurrentDay = SessionSave->CurrentDay;
-		CurrentMoney = SessionSave->CurrentMoney;
+		//CurrentDay = SessionSave->CurrentDay;
+		//CurrentMoney = SessionSave->CurrentMoney;
 	}
 }
 

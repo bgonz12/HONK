@@ -3,7 +3,7 @@
 // HONK Includes
 #include "Inventory/Item/HNKItemDrop.h"
 
-#include "Save/HNKSaveGame_Session.h"
+#include "Save/HNKSaveGame_Tour.h"
 
 AHNKItemDrop::AHNKItemDrop()
 {

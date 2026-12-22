@@ -17,12 +17,17 @@ class HONK_API AHNKGameState : public AGameState
 {
 	GENERATED_BODY()
 	
-public:
+public:	
 	UFUNCTION(Server, Reliable, BlueprintCallable)
 	virtual void Server_PlayerReadyUp(APlayerController* PlayerController);
 	
 	UFUNCTION(Server, Reliable, BlueprintCallable)
 	virtual void Server_PlayerUnreadyUp(APlayerController* PlayerController);
+	
+protected:
+	//~Begin AGameState
+	virtual void HandleMatchHasStarted() override;
+	//~End AGameState
 	
 protected:
 	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)

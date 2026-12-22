@@ -8,7 +8,7 @@
 #include "HNKSaveGameSubsystem.generated.h"
 
 class UHNKSaveGame_Player;
-class UHNKSaveGame_Session;
+class UHNKSaveGame_Tour;
 class IHNKSaveableObjectInterface;
 
 UENUM(BlueprintType)
@@ -16,7 +16,7 @@ enum EHNKSaveType : uint8
 {
 	ST_None,
 	ST_Player,
-	ST_Session
+	ST_Tour
 };
 
 UCLASS()
@@ -51,5 +51,5 @@ public:
 	TObjectPtr<UHNKSaveGame_Player> PlayerSaveGameInstance;
 	
 	UPROPERTY()
-	TObjectPtr<UHNKSaveGame_Session> SessionSaveGameInstance;
+	TObjectPtr<UHNKSaveGame_Tour> TourSaveGameInstance;
 };

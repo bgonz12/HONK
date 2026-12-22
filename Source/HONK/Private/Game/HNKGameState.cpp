@@ -2,9 +2,11 @@
 
 #include "Game/HNKGameState.h"
 
-// HONK Includes
-#include "Game/HNKGameMode.h"
+#include "Goal/HNKGoalManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+
+// HONK Includes
 
 void AHNKGameState::Server_PlayerReadyUp_Implementation(APlayerController* PlayerController)
 {
@@ -20,4 +22,17 @@ void AHNKGameState::Server_PlayerUnreadyUp_Implementation(APlayerController* Pla
 	{
 		ReadyPlayerControllers.Remove(PlayerController);
 	}
+}
+
+void AHNKGameState::HandleMatchHasStarted()
+{
+	Super::HandleMatchHasStarted();
+	
+	AHNKGoalManager* GoalManager = Cast<AHNKGoalManager>(UGameplayStatics::GetActorOfClass(this, AHNKGoalManager::StaticClass()));
+	if (!GoalManager)
+	{
+		return;
+	}
+	
+	GoalManager->GetLevelTag();
 }

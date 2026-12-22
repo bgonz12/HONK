@@ -1,0 +1,75 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Goal/HNKGoalActor.h"
+
+// HONK Includes
+#include "Save/HNKSaveGame_Tour.h"
+#include "Save/HNKSaveGameSubsystem.h"
+
+// Engine Includes
+#include "Components/BillboardComponent.h"
+#include "Kismet/GameplayStatics.h"
+
+AHNKGoalActor::AHNKGoalActor()
+{
+	PrimaryActorTick.bCanEverTick = false;
+	
+	BillboardComponent = CreateDefaultSubobject<UBillboardComponent>(TEXT("BillboardComponent"));
+	SetRootComponent(BillboardComponent);
+}
+
+void AHNKGoalActor::BeginPlay()
+{
+	Super::BeginPlay();
+}
+
+void AHNKGoalActor::SaveObject(USaveGame* SaveGame)
+{
+	if (UHNKSaveGame_Tour* Tour = Cast<UHNKSaveGame_Tour>(SaveGame))
+	{
+		FHNKTourLevelSaveData& LevelData = Tour->LevelData.FindOrAdd(LevelTag);
+		FHNKTourGoalSaveData& GoalData = LevelData.GoalData.FindOrAdd(GoalTag);
+		
+		GoalData.bGoalCompleted = bGoalCompleted;
+	}
+}
+
+void AHNKGoalActor::LoadObject(USaveGame* SaveGame)
+{
+	if (UHNKSaveGame_Tour* Tour = Cast<UHNKSaveGame_Tour>(SaveGame))
+	{
+		if (FHNKTourLevelSaveData* LevelData = Tour->LevelData.Find(LevelTag))
+		{
+			if (FHNKTourGoalSaveData* GoalData = LevelData->GoalData.Find(GoalTag))
+			{
+				bGoalCompleted = GoalData->bGoalCompleted;
+			}
+		}
+	}
+}
+
+void AHNKGoalActor::InitializeGoal()
+{
+	BP_InitializeGoal();
+}
+
+void AHNKGoalActor::CompleteGoal()
+{
+	bGoalCompleted = true;
+	
+	UGameInstance* GameInstance = UGameplayStatics::GetGameInstance(GetWorld());
+	if (!GameInstance)
+	{
+		return;
+	}
+	
+	UHNKSaveGameSubsystem* SaveGameSubsystem = GameInstance->GetSubsystem<UHNKSaveGameSubsystem>();
+	if (!SaveGameSubsystem)
+	{
+		return;
+	}
+
+	SaveGameSubsystem->SaveObject(this);
+}
+

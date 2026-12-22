@@ -13,6 +13,7 @@ public class HONK : ModuleRules
 			"ChaosMover",
 			"Core",
 			"CoreUObject",
+			"DeveloperSettings",
 			"Engine",
 			"EnhancedInput",
 			"GameplayAbilities",

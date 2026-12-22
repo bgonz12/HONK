@@ -7,7 +7,7 @@
 #include "Inventory/Item/HNKItemDefinition.h"
 #include "Inventory/Item/HNKItemDrop.h"
 #include "Save/HNKSaveGameSubsystem.h"
-#include "Save/HNKSaveGame_Session.h"
+#include "Save/HNKSaveGame_Tour.h"
 
 // Engine Includes
 #include "Kismet/GameplayStatics.h"
@@ -19,7 +19,7 @@ void AHNKGameMode_Escape::SaveObject(USaveGame* SaveGame)
 		return;
 	}
 	
-	if (UHNKSaveGame_Session* SessionSave = Cast<UHNKSaveGame_Session>(SaveGame))
+	if (UHNKSaveGame_Tour* SessionSave = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
 		if (!bOverrideUnlockedItems)
 		{
@@ -36,9 +36,9 @@ void AHNKGameMode_Escape::SaveObject(USaveGame* SaveGame)
 				return;
 			}
 			
-			FHNKPlacedItemSaveData& SaveData = SessionSave->PlacedItems.FindOrAdd(Key);
-			SaveData.ItemDef = Value.ItemDef;
-			SaveData.PlacedTransform = Value.PlacedTransform;
+			//FHNKPlacedItemSaveData& SaveData = SessionSave->PlacedItems.FindOrAdd(Key);
+			//SaveData.ItemDef = Value.ItemDef;
+			//SaveData.PlacedTransform = Value.PlacedTransform;
 		}
 	}
 	
@@ -61,7 +61,7 @@ void AHNKGameMode_Escape::LoadObject(USaveGame* SaveGame)
 		return;
 	}
 	
-	if (UHNKSaveGame_Session* SessionSave = Cast<UHNKSaveGame_Session>(SaveGame))
+	if (UHNKSaveGame_Tour* SessionSave = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
 		if (!bOverrideUnlockedItems)
 		{
@@ -71,7 +71,7 @@ void AHNKGameMode_Escape::LoadObject(USaveGame* SaveGame)
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			
-		for (TPair<FGuid, FHNKPlacedItemSaveData> PlacedItem : SessionSave->PlacedItems)
+		/*for (TPair<FGuid, FHNKPlacedItemSaveData> PlacedItem : SessionSave->PlacedItems)
 		{
 			const FGuid& Key = PlacedItem.Key;
 			const FHNKPlacedItemSaveData& Data = PlacedItem.Value;
@@ -104,7 +104,7 @@ void AHNKGameMode_Escape::LoadObject(USaveGame* SaveGame)
 				PlacedItemData.PlacedTransform = Data.PlacedTransform;
 				PlacedItemData.ItemDrop = ItemDrop;
 			}
-		}
+		}*/
 	}
 	
 	if (AHNKGameState_Escape* EscapeGameState = Cast<AHNKGameState_Escape>(GameState))
@@ -121,7 +121,7 @@ void AHNKGameMode_Escape::SaveGame()
 		if (UHNKSaveGameSubsystem* SaveGameSubsystem = GameInstance->GetSubsystem<UHNKSaveGameSubsystem>())
 		{
 			SaveGameSubsystem->SaveObject(this);
-			SaveGameSubsystem->TrySavingDataToDisk(EHNKSaveType::ST_Session);
+			SaveGameSubsystem->TrySavingDataToDisk(EHNKSaveType::ST_Tour);
 		}
 	}
 }
