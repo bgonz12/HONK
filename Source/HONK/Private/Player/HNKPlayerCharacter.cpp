@@ -19,11 +19,15 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Net/UnrealNetwork.h"
+#include "PhysicsEngine/PhysicalAnimationComponent.h"
 
 AHNKPlayerCharacter::AHNKPlayerCharacter(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
 {
 	HairMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HairMesh"));
 	HairMesh->SetupAttachment(GetMesh());
+	
+	PhysicalAnimationComponent = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("PhysicalAnimationComponent"));
+	PhysicalAnimationComponent->SetSkeletalMeshComponent(GetMesh());
 	
 	InteractionSourceComponent = CreateDefaultSubobject<UHNKInteractionSourceComponent>(TEXT("InteractionSourceComponent"));
 	

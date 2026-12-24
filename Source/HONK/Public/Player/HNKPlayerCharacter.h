@@ -20,6 +20,7 @@ class UHNKGagDataAsset;
 class UHNKInteractionSourceComponent;
 class UHNKInventoryComponent;
 class UInputAction;
+class UPhysicalAnimationComponent;
 
 struct FHNKPlayerCosmeticsData;
 struct FInputActionValue;
@@ -153,6 +154,9 @@ protected:
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<USkeletalMeshComponent> HairMesh;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	TObjectPtr<UPhysicalAnimationComponent> PhysicalAnimationComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UHNKInteractionSourceComponent> InteractionSourceComponent;
