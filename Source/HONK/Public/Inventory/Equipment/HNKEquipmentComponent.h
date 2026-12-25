@@ -36,6 +36,11 @@ public:
 	UFUNCTION(BlueprintPure)
 	UHNKEquipmentInstance* FindEquipmentInSlot(const FGameplayTag& SlotTag);
 	
+	void SetEquipmentAttachmentVisibility(const FGameplayTag& SlotTag, bool bVisibility);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_SetEquipmentAttachmentVisibility(const FGameplayTag& SlotTag, bool bVisibility);
+	
 protected:
 	UPROPERTY(Replicated)
 	TArray<TObjectPtr<UHNKEquipmentInstance>> EquippedItems;

@@ -14,6 +14,7 @@
 
 // Engine Includes
 #include "Abilities/GameplayAbilityTargetActor_SingleLineTrace.h"
+#include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitTargetData.h"
 #include "Components/SphereComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
@@ -44,11 +45,120 @@ void UHNKGameplayAbility_FireProjectile::ActivateAbility(const FGameplayAbilityS
 		return;
 	}
 	
+	UAnimInstance* AnimInstance = ActorInfo->GetAnimInstance();
+	if (!AnimInstance)
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
+	}
+	
 	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
 	}
+	
+	bMontageCompleted = false;
+	FireProjectileState = FPS_AwaitingDispatch;
+	
+	// Play montage
+	if (Montage)
+	{
+		UAbilityTask_PlayMontageAndWait* MontageTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, Montage);
+		MontageTask->OnCompleted.AddDynamic(this, &UHNKGameplayAbility_FireProjectile::HandleMontageCompleted);
+		MontageTask->OnCancelled.AddDynamic(this, &UHNKGameplayAbility_FireProjectile::HandleMontageCancelledOrInterrupted);
+		MontageTask->OnInterrupted.AddDynamic(this, &UHNKGameplayAbility_FireProjectile::HandleMontageCancelledOrInterrupted);
+		MontageTask->ReadyForActivation();
+		
+		AnimInstance->OnPlayMontageNotifyBegin.AddDynamic(this, &UHNKGameplayAbility_FireProjectile::HandleMontageNotifyBegin);
+	}
+	else
+	{
+		bMontageCompleted = true;
+		DispatchTargetData();
+	}
+}
+
+void UHNKGameplayAbility_FireProjectile::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
+{
+	if (UAnimInstance* AnimInstance = CurrentActorInfo->GetAnimInstance())
+	{
+		AnimInstance->OnPlayMontageNotifyBegin.RemoveDynamic(this, &UHNKGameplayAbility_FireProjectile::HandleMontageNotifyBegin);
+	}
+	
+	if (bEnableAttachmentVisibilityOnEnd)
+	{
+		AHNKCharacter* OwnerCharacter = Cast<AHNKCharacter>(GetAvatarActorFromActorInfo());
+		if (!OwnerCharacter)
+		{
+			return;
+		}
+	
+		if (UHNKEquipmentComponent* EquipmentComponent = UHNKInventoryStatics::GetEquipmentComponentFromActor(OwnerCharacter))
+		{
+			if (OwnerCharacter->HasAuthority())
+			{
+				EquipmentComponent->Multicast_SetEquipmentAttachmentVisibility(HNKGameplayTags::Equipment_Slot_MainHand, true);
+			}
+		}
+	}
+	
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+void UHNKGameplayAbility_FireProjectile::HandleMontageNotifyBegin(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPointPayload)
+{
+	if (FireProjectileState != FPS_AwaitingDispatch)
+	{
+		return;
+	}
+	
+	if (FireNotifyName == NAME_None || NotifyName == FireNotifyName)
+	{
+		DispatchTargetData();
+	}
+}
+
+void UHNKGameplayAbility_FireProjectile::HandleMontageCompleted()
+{
+	if (FireProjectileState == FPS_ProjectileFired)
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+		return;
+	}
+	
+	bMontageCompleted = true;
+	
+	DispatchTargetData();
+}
+
+void UHNKGameplayAbility_FireProjectile::HandleMontageCancelledOrInterrupted()
+{
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
+}
+
+void UHNKGameplayAbility_FireProjectile::DispatchTargetData()
+{
+	if (FireProjectileState != FPS_AwaitingDispatch)
+	{
+		return;
+	}
+	
+	AHNKCharacter* OwnerCharacter = Cast<AHNKCharacter>(GetAvatarActorFromActorInfo());
+	if (!OwnerCharacter)
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
+		return;
+	}
+	
+	APlayerController* OwnerController = OwnerCharacter->GetController<APlayerController>();
+	if (!OwnerController)
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
+		return;
+	}
+	
+	FireProjectileState = FPS_AwaitingTargetData;
 	
 	TSubclassOf<AGameplayAbilityTargetActor> TargetActorClass = AGameplayAbilityTargetActor_SingleLineTrace::StaticClass();
 	
@@ -107,7 +217,6 @@ void UHNKGameplayAbility_FireProjectile::GetSpawnTransform(const FVector& InAimL
 		}
 	}
 	
-	
 	if (AHNKProjectile* ProjectileCDO = ProjectileClass.GetDefaultObject())
 	{
 		UGameplayStatics::FSuggestProjectileVelocityParameters VelocityParams = UGameplayStatics::FSuggestProjectileVelocityParameters(this, OutSpawnTransform.GetLocation(), InAimLocation, ProjectileCDO->GetProjectileMovementComponent()->InitialSpeed);
@@ -157,11 +266,16 @@ void UHNKGameplayAbility_FireProjectile::TargetDataReady(const FGameplayAbilityT
 				{
 					ProjectileFireComponent->SpawnProjectile(ProjectileClass, SpawnTransform);
 				}
+				
+				FireProjectileState = FPS_ProjectileFired;
 			}
 		}
 	}
 	
-	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+	if (bMontageCompleted)
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+	}
 }
 
 void UHNKGameplayAbility_FireProjectile::TargetDataCancelled(const FGameplayAbilityTargetDataHandle& TargetDataHandle)

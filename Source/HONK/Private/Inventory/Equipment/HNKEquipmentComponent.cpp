@@ -11,6 +11,7 @@
 // Engine Includes
 #include "GameFramework/Character.h"
 #include "GameplayTagContainer.h"
+#include "Inventory/Equipment/HNKEquipmentAttachment.h"
 #include "Net/UnrealNetwork.h"
 
 UHNKEquipmentComponent::UHNKEquipmentComponent()
@@ -126,5 +127,21 @@ UHNKEquipmentInstance* UHNKEquipmentComponent::FindEquipmentInSlot(const FGamepl
 	}
 	
 	return nullptr;
+}
+
+void UHNKEquipmentComponent::SetEquipmentAttachmentVisibility(const FGameplayTag& SlotTag, bool bVisibility)
+{
+	if (UHNKEquipmentInstance* EquipmentInstance = FindEquipmentInSlot(SlotTag))
+	{
+		if (EquipmentInstance->AttachmentActor)
+		{
+			EquipmentInstance->AttachmentActor->SetEquipmentAttachmentVisibility(bVisibility);
+		}
+	}
+}
+
+void UHNKEquipmentComponent::Multicast_SetEquipmentAttachmentVisibility_Implementation(const FGameplayTag& SlotTag, bool bVisibility)
+{
+	SetEquipmentAttachmentVisibility(SlotTag, bVisibility);
 }
 

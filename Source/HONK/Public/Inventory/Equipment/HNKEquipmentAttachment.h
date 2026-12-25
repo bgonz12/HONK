@@ -19,4 +19,8 @@ public:
 	AHNKEquipmentAttachment();
 	
 	void GetProjectileSpawnTransform(FTransform& OutTransform);
+	
+	void SetEquipmentAttachmentVisibility(bool bNewVisibility);
+	UFUNCTION(BlueprintImplementableEvent)
+	void BP_SetAttachmentVisibility(bool bNewVisibility);
 };

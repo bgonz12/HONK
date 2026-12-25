@@ -13,3 +13,8 @@ void AHNKEquipmentAttachment::GetProjectileSpawnTransform(FTransform& OutTransfo
 	OutTransform = GetActorTransform();
 }
 
+void AHNKEquipmentAttachment::SetEquipmentAttachmentVisibility(bool bNewVisibility)
+{
+	BP_SetAttachmentVisibility(bNewVisibility);
+}
+
