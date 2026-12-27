@@ -189,6 +189,11 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Input)
 	TObjectPtr<UInputAction> RagdollInputAction;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ragdoll")
+	TSubclassOf<UGameplayEffect> RagdollStatusEffect;
+	
+	FActiveGameplayEffectHandle ActiveRagdollStatusEffect;
+	
 	UPROPERTY(ReplicatedUsing=OnRep_RagdollProperties, VisibleAnywhere, BlueprintReadWrite, Category = "Ragdoll")
 	FHNKRagdollData RagdollData;
 	

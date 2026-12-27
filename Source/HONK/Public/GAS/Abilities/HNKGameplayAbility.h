@@ -20,4 +20,12 @@ class HONK_API UHNKGameplayAbility : public UGameplayAbility
 	
 public:
 	UHNKGameplayAbility();
+	
+	//~Begin UGameplayAbility
+	virtual void OnAvatarSet(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
+	//~End UGameplayAbility
+
+protected:
+	UPROPERTY(EditDefaultsOnly, AdvancedDisplay, Category = "HNKGameplayAbility")
+	bool bActivateWhenGranted = false;
 };

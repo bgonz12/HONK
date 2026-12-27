@@ -11,7 +11,7 @@ namespace HNKGameplayTags
 {
 	// Ability State Tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_State_Aiming);
-	
+
 	// Cosmetic Tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cosmetic_Body_Feminine);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cosmetic_Body_Masculine);
@@ -24,6 +24,9 @@ namespace HNKGameplayTags
 
 	// Cue Tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(GameplayCue_PlaySound);
+	
+	// Effect Tags
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Effect_Status_Ragdoll);
 	
 	// Equipment Tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Equipment_Slot_MainHand);

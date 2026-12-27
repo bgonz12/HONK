@@ -8,14 +8,16 @@
 // Engine Includes
 #include "AbilitySystemComponent.h"
 
-void UHNKGameplayAbilitySet::GiveAbilities(UAbilitySystemComponent* AbilitySystemComponent) const
+void UHNKGameplayAbilitySet::GiveAbilities(UAbilitySystemComponent* AbilitySystemComponent, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles) const
 {
 	for (const FHNKAbilityTagBinding& BindInfo : Abilities)
 	{
 		if (BindInfo.GameplayAbilityClass)
 		{
 			const int32 InputID = UHNKGameplayStatics::AbilityTagToInputID(BindInfo.AbilityTag);
-			AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(BindInfo.GameplayAbilityClass, 1, InputID));
+			
+			FGameplayAbilitySpecHandle AbilitySPecHandle = AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(BindInfo.GameplayAbilityClass, 1, InputID));
+			OutAbilitySpecHandles.Add(AbilitySPecHandle);
 		}
 	}
 }
@@ -29,5 +31,13 @@ void UHNKGameplayAbilitySet::ClearAbilities(UAbilitySystemComponent* AbilitySyst
 			const int32 InputID = UHNKGameplayStatics::AbilityTagToInputID(BindInfo.AbilityTag);
 			AbilitySystemComponent->ClearAllAbilitiesWithInputID(InputID);
 		}
+	}
+}
+
+void UHNKGameplayAbilitySet::ClearAbilitiesWithSpecHandles(UAbilitySystemComponent* AbilitySystemComponent, const TArray<FGameplayAbilitySpecHandle>& InAbilitySpecHandles) const
+{
+	for (const FGameplayAbilitySpecHandle& AbilitySpecHandle : InAbilitySpecHandles)
+	{
+		AbilitySystemComponent->ClearAbility(AbilitySpecHandle);
 	}
 }

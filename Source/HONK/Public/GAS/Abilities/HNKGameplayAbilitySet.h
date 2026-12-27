@@ -38,8 +38,13 @@ public:
 	TArray<FHNKAbilityTagBinding> Abilities;
 
 	UFUNCTION(BlueprintCallable)
-	void GiveAbilities(UAbilitySystemComponent* AbilitySystemComponent) const;
-	
+	void GiveAbilities(UAbilitySystemComponent* AbilitySystemComponent, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles) const;
+
+	/** Clears abilities using their assigned input bindings. */
 	UFUNCTION(BlueprintCallable)
 	void ClearAbilities(UAbilitySystemComponent* AbilitySystemComponent) const;
+	
+	/** Clears abilities using an their ability spec handles. */
+	UFUNCTION(BlueprintCallable)
+	void ClearAbilitiesWithSpecHandles(UAbilitySystemComponent* AbilitySystemComponent, const TArray<FGameplayAbilitySpecHandle>& InAbilitySpecHandles) const;
 };

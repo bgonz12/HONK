@@ -6,7 +6,7 @@
 #include "DrawDebugHelpers.h"
 #include "Kismet/KismetSystemLibrary.h"
 
-#define COLLISION_WEAPON ECC_GameTraceChannel2
+#define COLLISION_MELEE ECC_GameTraceChannel2
 
 static TAutoConsoleVariable<bool> CVarShowMeleeSweeps(TEXT("hnk.Weapon.ShowMeleeSweeps"), false, TEXT("Enables debug draws for melee sweeps."));
 
@@ -69,7 +69,7 @@ void UHNKAbilityTask_MeleeSweep::TickTask(float DeltaTime)
 	EDrawDebugTrace::Type DrawDebugType = CVarShowMeleeSweeps.GetValueOnAnyThread() ? EDrawDebugTrace::ForDuration : EDrawDebugTrace::None;
 	
 	FHitResult HitResult;
-	if (UKismetSystemLibrary::BoxTraceSingle(this, PrevBoxCenter, BoxCenter, BoxExtent, BoxRotation.Rotator(), UEngineTypes::ConvertToTraceType(COLLISION_WEAPON), false, IgnoreActors, DrawDebugType, HitResult, true, FLinearColor::Red, FLinearColor::Green, 3.f))
+	if (UKismetSystemLibrary::BoxTraceSingle(this, PrevBoxCenter, BoxCenter, BoxExtent, BoxRotation.Rotator(), UEngineTypes::ConvertToTraceType(COLLISION_MELEE), false, IgnoreActors, DrawDebugType, HitResult, true, FLinearColor::Red, FLinearColor::Green, 3.f))
 	{
 		OnMeleeSweepHit.Broadcast(HitResult);
 		

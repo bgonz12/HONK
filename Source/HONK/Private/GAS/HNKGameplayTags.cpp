@@ -18,6 +18,9 @@ UE_DEFINE_GAMEPLAY_TAG(HNKGameplayTags::Cosmetic_Mouth_1F, "Cosmetic.Mouth.1F");
 // Cue Tags
 UE_DEFINE_GAMEPLAY_TAG(HNKGameplayTags::GameplayCue_PlaySound, "GameplayCue.PlaySound");
 
+// Effect Tags
+UE_DEFINE_GAMEPLAY_TAG(HNKGameplayTags::Effect_Status_Ragdoll, "Effect.Status.Ragdoll");
+
 // Equipment Tags
 UE_DEFINE_GAMEPLAY_TAG(HNKGameplayTags::Equipment_Slot_MainHand, "Equipment.Slot.MainHand");
 

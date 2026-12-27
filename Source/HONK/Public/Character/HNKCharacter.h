@@ -15,6 +15,7 @@
 
 class UAbilitySystemComponent;
 class UGameplayEffect;
+class UHNKGameplayAbilitySet;
 class UHNKHealthAttributeSet;
 class UInputComponent;
 
@@ -49,6 +50,7 @@ public:
 
 	virtual void InitializeAbilitySystem();
 	virtual void InitializeAttributes();
+	virtual void InitializeAbilities();
 
 	bool GetWasLaunched() const { return bWasLaunched; }
 	
@@ -74,6 +76,11 @@ protected:
 	// This is an instant GE that overrides the values for attributes that get reset on spawn/respawn.
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "HNKCharacterBase|Abilities")
 	TSubclassOf<UGameplayEffect> DefaultAttributes;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "HNKCharacterBase|Abilities")
+	TObjectPtr<UHNKGameplayAbilitySet> DefaultAbilitySet;
+	
+	TArray<FGameplayAbilitySpecHandle> DefaultAbilitySpecHandles;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AbilitySystem")
 	EGameplayEffectReplicationMode AscReplicationMode = EGameplayEffectReplicationMode::Mixed;

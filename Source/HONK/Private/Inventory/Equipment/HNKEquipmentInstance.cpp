@@ -88,7 +88,8 @@ void UHNKEquipmentInstance::HandleEquipItem(ACharacter* Character)
 		{
 			if (EquipmentDefCDO->AbilitySet)
 			{
-				EquipmentDefCDO->AbilitySet->GiveAbilities(ASC);
+				TArray<FGameplayAbilitySpecHandle> AbilitySpecHandles;
+				EquipmentDefCDO->AbilitySet->GiveAbilities(ASC, AbilitySpecHandles);
 			}
 		}
 	}

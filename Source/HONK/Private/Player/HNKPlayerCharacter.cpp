@@ -120,12 +120,20 @@ void AHNKPlayerCharacter::ClearAnimationOverrides()
 
 void AHNKPlayerCharacter::LaunchRagdoll(const FVector& InRagdollLaunchVelocity)
 {
-	bCanRecoverFromRagdoll = false;
-		
 	RagdollData.RagdollLaunchVelocity = InRagdollLaunchVelocity;
 	RagdollData.bIsInRagdoll = true;
 	OnRep_RagdollProperties(); // Call this for the server
-		
+	
+	if (RagdollStatusEffect && !ActiveRagdollStatusEffect.IsValid())
+	{
+		if (UAbilitySystemComponent* ASC = GetAbilitySystemComponent())
+		{
+			FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
+			ActiveRagdollStatusEffect = ASC->ApplyGameplayEffectToSelf(RagdollStatusEffect.GetDefaultObject(), 1.f, ContextHandle);
+		}
+	}
+	
+	bCanRecoverFromRagdoll = false;
 	GetWorldTimerManager().SetTimer(RagdollRecoverTimerHandle, this, &AHNKPlayerCharacter::RagdollRecoverTimeEnd, 1.f);
 }
 
@@ -260,6 +268,18 @@ void AHNKPlayerCharacter::TryStopRagdoll()
 
 void AHNKPlayerCharacter::StopRagdoll()
 {
+	if (HasAuthority())
+	{
+		if (RagdollStatusEffect && ActiveRagdollStatusEffect.IsValid())
+		{
+			if (UAbilitySystemComponent* ASC = GetAbilitySystemComponent())
+			{
+				ASC->RemoveActiveGameplayEffect(ActiveRagdollStatusEffect);
+				ActiveRagdollStatusEffect.Invalidate();
+			}
+		}
+	}
+	
 	RagdollData.bIsInRagdoll = false;
 	RagdollData.RagdollLaunchVelocity = FVector::ZeroVector;
 	OnRep_RagdollProperties(); // Call this for the server

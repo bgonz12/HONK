@@ -3,6 +3,7 @@
 
 // HONK Includes
 #include "Character/HNKCharacterMovementComponent.h"
+#include "GAS/Abilities/HNKGameplayAbilitySet.h"
 #include "GAS/Attribute/HNKHealthAttributeSet.h"
 #include "GAS/HNKGameplayTags.h"
 
@@ -51,10 +52,14 @@ void AHNKCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	// Caches AvatarActor for Autonomous and Simulated proxies on clients
 	if (UAbilitySystemComponent* ASC = GetAbilitySystemComponent())
 	{
+		// Caches AvatarActor on both server and clients
 		ASC->InitAbilityActorInfo(this, this);
+		
+		// Bind tag change events for both server and clients
+		FOnGameplayEffectTagCountChanged& AimingTagChangedEvent = ASC->RegisterGameplayTagEvent(HNKGameplayTags::Ability_State_Aiming, EGameplayTagEventType::NewOrRemoved);
+		AimingTagChangedDelegateHandle = AimingTagChangedEvent.AddUObject(this, &AHNKCharacter::AimingTagChanged);
 	}
 }
 
@@ -62,8 +67,10 @@ void AHNKCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (UAbilitySystemComponent* ASC = GetAbilitySystemComponent())
 	{
-		FOnGameplayEffectTagCountChanged& AimingTagChangedEvent = ASC->RegisterGameplayTagEvent(HNKGameplayTags::Ability_State_Aiming, EGameplayTagEventType::NewOrRemoved);
-		AimingTagChangedDelegateHandle = AimingTagChangedEvent.AddUObject(this, &AHNKCharacter::AimingTagChanged);
+		DefaultAbilitySet->ClearAbilitiesWithSpecHandles(ASC, DefaultAbilitySpecHandles);
+		DefaultAbilitySpecHandles.Reset();
+		
+		ASC->UnregisterGameplayTagEvent(AimingTagChangedDelegateHandle, HNKGameplayTags::Ability_State_Aiming, EGameplayTagEventType::NewOrRemoved);
 	}
 	
 	Super::EndPlay(EndPlayReason);
@@ -113,6 +120,27 @@ void AHNKCharacter::InitializeAttributes()
 	}
 }
 
+void AHNKCharacter::InitializeAbilities()
+{
+	if (!DefaultAbilitySet)
+	{
+		return;
+	}
+	
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	if (!ASC)
+	{
+		return;
+	}
+	
+	if (!DefaultAbilitySpecHandles.IsEmpty())
+	{
+		DefaultAbilitySet->ClearAbilitiesWithSpecHandles(ASC, DefaultAbilitySpecHandles);
+	}
+	
+	DefaultAbilitySet->GiveAbilities(ASC, DefaultAbilitySpecHandles);
+}
+
 void AHNKCharacter::LaunchCharacter(FVector LaunchVelocity, bool bXYOverride, bool bZOverride)
 {
 	Super::LaunchCharacter(LaunchVelocity, bXYOverride, bZOverride);
@@ -138,11 +166,6 @@ void AHNKCharacter::GameplayCue_PlaySound(EGameplayCueEvent::Type EventType, con
 
 void AHNKCharacter::HandleControllerReady()
 {
-	if (UAbilitySystemComponent* ASC = GetAbilitySystemComponent())
-	{
-		FOnGameplayEffectTagCountChanged& AimingTagChangedEvent = ASC->RegisterGameplayTagEvent(HNKGameplayTags::Ability_State_Aiming, EGameplayTagEventType::NewOrRemoved);
-		AimingTagChangedDelegateHandle = AimingTagChangedEvent.AddUObject(this, &AHNKCharacter::AimingTagChanged);
-	}
 }
 
 void AHNKCharacter::PossessedBy(AController* NewController)
@@ -151,6 +174,7 @@ void AHNKCharacter::PossessedBy(AController* NewController)
 	
 	InitializeAbilitySystem();
 	InitializeAttributes();
+	InitializeAbilities();
 	
 	HandleControllerReady(); // Call on server
 }
