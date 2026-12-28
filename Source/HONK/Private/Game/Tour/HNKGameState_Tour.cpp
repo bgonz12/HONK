@@ -11,9 +11,57 @@
 #include "Net/UnrealNetwork.h"
 #include "Save/HNKSaveGame_Tour.h"
 
+FAutoConsoleCommandWithWorldAndArgs CmdSetTimeRemaining(
+	TEXT("hnk.GameState.TimeRemaining"), 
+	TEXT(""),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		AHNKGameState_Tour* TourGameState = Cast<AHNKGameState_Tour>(World->GetGameState());
+		if (!TourGameState)
+		{
+			return;
+		}
+		
+		if (Args.Num() > 0)
+		{
+			const float NewTimeRemaining = FCString::Atof(*Args[0]);
+			TourGameState->SetTimeRemaining(NewTimeRemaining);
+		}
+	}), ECVF_Cheat);
+
+FAutoConsoleCommandWithWorldAndArgs CmdSetCurrentMoney(
+	TEXT("hnk.GameState.CurrentMoney"), 
+	TEXT(""),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		AHNKGameState_Tour* TourGameState = Cast<AHNKGameState_Tour>(World->GetGameState());
+		if (!TourGameState)
+		{
+			return;
+		}
+		
+		if (Args.Num() > 0)
+		{
+			const float NewTotalMoney = FCString::Atof(*Args[0]);
+			TourGameState->SetCurrentMoney(NewTotalMoney);
+		}
+	}), ECVF_Cheat);
+
 void AHNKGameState_Tour::SetTimeRemaining(float InTimeRemaining)
 {
 	TimeRemaining = InTimeRemaining;
+}
+
+void AHNKGameState_Tour::SetCurrentMoney(int32 InCurrentMoney)
+{
+	CurrentMoney = InCurrentMoney;
+	OnRep_CurrentMoney();
+}
+
+void AHNKGameState_Tour::AddToTotalScore(int32 ScoreToAdd)
+{
+	TotalScore += ScoreToAdd;
+	OnRep_TotalScore();
 }
 
 void AHNKGameState_Tour::OnRep_CurrentTourState()
@@ -21,11 +69,24 @@ void AHNKGameState_Tour::OnRep_CurrentTourState()
 	OnTourStateChanged.Broadcast(this, CurrentTourState);
 }
 
+void AHNKGameState_Tour::OnRep_CurrentMoney()
+{
+	OnMoneyChanged.Broadcast(this);
+}
+
+void AHNKGameState_Tour::OnRep_TotalScore()
+{
+	OnTotalScoreChanged.Broadcast(this);
+}
+
 void AHNKGameState_Tour::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
 	DOREPLIFETIME(AHNKGameState_Tour, CurrentTourState);
+	DOREPLIFETIME(AHNKGameState_Tour, TotalMoney);
+	DOREPLIFETIME(AHNKGameState_Tour, CurrentMoney);
+	DOREPLIFETIME(AHNKGameState_Tour, TotalScore);
 }
 
 void AHNKGameState_Tour::Server_PlayerReadyUp(APlayerController* PlayerController)
@@ -62,6 +123,7 @@ void AHNKGameState_Tour::LoadObject(USaveGame* SaveGame)
 	if (UHNKSaveGame_Tour* SessionSave = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
 		TotalMoney = SessionSave->TotalMoney;
+		SetCurrentMoney(TotalMoney);
 	}
 }
 

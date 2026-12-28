@@ -21,6 +21,7 @@ enum class EHNKTourState : uint8
 	TS_DaySummary,
 };
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHNKGameStateEvent, AHNKGameState_Tour*, GameState);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHNKTourStateChanged, AHNKGameState_Tour*, GameState, EHNKTourState, NewTourState);
 
 UCLASS()
@@ -49,22 +50,47 @@ public:
 	void BP_CurrentTourStateChanged(const EHNKTourState& NewTourState);
 	
 	UFUNCTION(BlueprintCallable)
+	void SetCurrentMoney(int32 InCurrentMoney);
+	
+	UFUNCTION(BlueprintCallable)
 	void SetTimeRemaining(float InTimeRemaining);
 
+	UFUNCTION(BlueprintCallable)
+	void AddToTotalScore(int32 ScoreToAdd);
+	
+protected:
 	UFUNCTION()
 	void OnRep_CurrentTourState();
+	
+	UFUNCTION()
+	void OnRep_CurrentMoney();
+	
+	UFUNCTION()
+	void OnRep_TotalScore();
 	
 public:
 	UPROPERTY(BlueprintAssignable)
 	FHNKTourStateChanged OnTourStateChanged;
 	
+	UPROPERTY(BlueprintAssignable)
+	FHNKGameStateEvent OnMoneyChanged;
+
+	UPROPERTY(BlueprintAssignable)
+	FHNKGameStateEvent OnTotalScoreChanged;
+
 protected:
 	UPROPERTY(ReplicatedUsing = OnRep_CurrentTourState, BlueprintReadOnly, VisibleAnywhere)
 	EHNKTourState CurrentTourState = EHNKTourState::TS_None;
 	
+	UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+	int32 TotalMoney = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_CurrentMoney, BlueprintReadWrite, EditAnywhere)
+	int32 CurrentMoney = 0;
+	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	float TimeRemaining = 0.f;
 	
-	UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
-	int32 TotalMoney = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_TotalScore, BlueprintReadWrite, EditAnywhere)
+	int32 TotalScore = 0;
 };

@@ -51,7 +51,24 @@ void AHNKGoalActor::LoadObject(USaveGame* SaveGame)
 
 void AHNKGoalActor::InitializeGoal()
 {
-	BP_InitializeGoal();
+	if (bGoalCompleted)
+	{
+		CleanupGoal();
+	}
+	else
+	{
+		SetupGoal();
+	}
+}
+
+void AHNKGoalActor::SetupGoal()
+{
+	BP_SetupGoal();
+}
+
+void AHNKGoalActor::CleanupGoal()
+{
+	BP_CleanupGoal();
 }
 
 void AHNKGoalActor::CompleteGoal()
@@ -71,5 +88,7 @@ void AHNKGoalActor::CompleteGoal()
 	}
 
 	SaveGameSubsystem->SaveObject(this);
+	
+	CleanupGoal();
 }
 

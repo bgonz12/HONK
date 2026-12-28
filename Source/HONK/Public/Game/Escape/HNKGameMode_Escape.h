@@ -38,7 +38,7 @@ public:
 	void UpdatePlacedItemTransform(const FGuid& Guid, const FTransform& InTransform);
 	
 protected:
-	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (EditCondition=bOverrideUnlockedItems))
 	TArray<TSubclassOf<UHNKItemDefinition>> UnlockedItems;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)

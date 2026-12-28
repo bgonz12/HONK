@@ -43,7 +43,7 @@ protected:
 	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
 	FGameplayTag CurrentLevelTag;
 	
-	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (EditCondition=bOverrideUnlockedItems))
 	TArray<TSubclassOf<UHNKItemDefinition>> UnlockedItems;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)

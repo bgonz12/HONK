@@ -2,11 +2,10 @@
 
 #include "Game/HNKGameState.h"
 
+// HONK Includes
 #include "Goal/HNKGoalManager.h"
 #include "Kismet/GameplayStatics.h"
-#include "Kismet/KismetSystemLibrary.h"
 
-// HONK Includes
 
 void AHNKGameState::Server_PlayerReadyUp_Implementation(APlayerController* PlayerController)
 {

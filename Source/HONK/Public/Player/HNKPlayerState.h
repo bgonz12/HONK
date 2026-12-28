@@ -7,10 +7,12 @@
 
 // HONK Includes
 #include "Gameplay/HNKDamageableInterface.h"
+
 #include "HNKPlayerState.generated.h"
 
 class UAbilitySystemComponent;
 class UDataTable;
+class UHNKGagDataAsset;
 
 UCLASS()
 class HONK_API AHNKPlayerState : public APlayerState, public IAbilitySystemInterface, public IHNKDamageableInterface
@@ -24,21 +26,25 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	//~End IAbilitySystemInterface
 	
+	UFUNCTION(BlueprintCallable)
 	void TryTriggerGag(UHNKGagDataAsset* GagData);
 
+	UFUNCTION(BlueprintCallable)
+	void EndCombo();
+	
 protected:
 	UFUNCTION(Server, Reliable)
-	void Server_TriggerGag(UHNKGagDataAsset* GagData);
+	void Server_TryTriggerGag(UHNKGagDataAsset* GagData);
+	
 	void TriggerGag(UHNKGagDataAsset* GagData);
 	
 	UFUNCTION(BlueprintNativeEvent)
 	void ScoreGag(UHNKGagDataAsset* GagData);
 	
+	UFUNCTION(BlueprintImplementableEvent)
+	void BP_EndCombo();
+	
 protected:
 	UPROPERTY()
 	bool bAllowGags = true;;
 };
-
-inline void AHNKPlayerState::ScoreGag_Implementation(UHNKGagDataAsset* GagData)
-{
-}

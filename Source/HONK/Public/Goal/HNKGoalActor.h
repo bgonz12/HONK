@@ -29,8 +29,14 @@ public:
 	//~End IHNKSaveableObjectInterface
 	
 	void InitializeGoal();
+	
+	void SetupGoal();
 	UFUNCTION(BlueprintImplementableEvent)
-	void BP_InitializeGoal();
+	void BP_SetupGoal();
+	
+	void CleanupGoal();
+	UFUNCTION(BlueprintImplementableEvent)
+	void BP_CleanupGoal();
 	
 	UFUNCTION(BlueprintCallable)
 	void CompleteGoal();

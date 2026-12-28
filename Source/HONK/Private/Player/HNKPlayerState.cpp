@@ -1,6 +1,6 @@
 // HONK Includes
 #include "Player/HNKPlayerState.h"
-#include "GAS/Attribute/HNKHealthAttributeSet.h"
+#include "Gameplay/HNKGagDataAsset.h"
 
 // Engine Includes
 #include "AbilitySystemComponent.h"
@@ -23,19 +23,23 @@ UAbilitySystemComponent* AHNKPlayerState::GetAbilitySystemComponent() const
 
 void AHNKPlayerState::TryTriggerGag(UHNKGagDataAsset* GagData)
 {
+	// Redundant checks here to avoid sending an RPC when we don't need to 
 	if (!bAllowGags)
 	{
 		return;
 	}
 	
-	if (HasAuthority())
+	Server_TryTriggerGag(GagData);
+}
+
+void AHNKPlayerState::Server_TryTriggerGag_Implementation(UHNKGagDataAsset* GagData)
+{
+	if (!bAllowGags)
 	{
-		TriggerGag(GagData);
+		return;
 	}
-	else
-	{
-		Server_TriggerGag(GagData);
-	}
+	
+	TriggerGag(GagData);
 }
 
 void AHNKPlayerState::TriggerGag(UHNKGagDataAsset* GagData)
@@ -43,7 +47,11 @@ void AHNKPlayerState::TriggerGag(UHNKGagDataAsset* GagData)
 	ScoreGag(GagData);
 }
 
-void AHNKPlayerState::Server_TriggerGag_Implementation(UHNKGagDataAsset* GagData)
+void AHNKPlayerState::ScoreGag_Implementation(UHNKGagDataAsset* GagData)
 {
-	TriggerGag(GagData);
+}
+
+void AHNKPlayerState::EndCombo()
+{
+	BP_EndCombo();
 }
