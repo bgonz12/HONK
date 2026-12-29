@@ -28,7 +28,7 @@ void AHNKGoalActor::SaveObject(USaveGame* SaveGame)
 {
 	if (UHNKSaveGame_Tour* Tour = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
-		FHNKTourLevelSaveData& LevelData = Tour->LevelData.FindOrAdd(LevelTag);
+		FHNKTourLevelSaveData& LevelData = Tour->LevelData.FindOrAdd(GetWorld()->GetPrimaryAssetId());
 		FHNKTourGoalSaveData& GoalData = LevelData.GoalData.FindOrAdd(GoalTag);
 		
 		GoalData.bGoalCompleted = bGoalCompleted;
@@ -39,7 +39,7 @@ void AHNKGoalActor::LoadObject(USaveGame* SaveGame)
 {
 	if (UHNKSaveGame_Tour* Tour = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
-		if (FHNKTourLevelSaveData* LevelData = Tour->LevelData.Find(LevelTag))
+		if (FHNKTourLevelSaveData* LevelData = Tour->LevelData.Find(GetWorld()->GetPrimaryAssetId()))
 		{
 			if (FHNKTourGoalSaveData* GoalData = LevelData->GoalData.Find(GoalTag))
 			{

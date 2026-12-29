@@ -26,12 +26,4 @@ void AHNKGameState::Server_PlayerUnreadyUp_Implementation(APlayerController* Pla
 void AHNKGameState::HandleMatchHasStarted()
 {
 	Super::HandleMatchHasStarted();
-	
-	AHNKGoalManager* GoalManager = Cast<AHNKGoalManager>(UGameplayStatics::GetActorOfClass(this, AHNKGoalManager::StaticClass()));
-	if (!GoalManager)
-	{
-		return;
-	}
-	
-	GoalManager->GetLevelTag();
 }

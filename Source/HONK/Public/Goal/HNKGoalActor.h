@@ -45,9 +45,6 @@ protected:
 	UPROPERTY(BlueprintReadOnly, VisibleAnywhere, Category = "Goal")
 	TObjectPtr<UBillboardComponent> BillboardComponent;
 	
-	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Goal")
-	FGameplayTag LevelTag;
-	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere)
 	FGameplayTag GoalTag;
 	

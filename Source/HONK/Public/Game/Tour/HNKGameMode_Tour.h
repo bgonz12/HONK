@@ -39,10 +39,6 @@ public:
 	void UpdatePlacedItemTransform(const FGuid& Guid, const FTransform& InTransform);
 	
 protected:
-	// Need to pull this from somewhere. Maybe the game instance?
-	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
-	FGameplayTag CurrentLevelTag;
-	
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (EditCondition=bOverrideUnlockedItems))
 	TArray<TSubclassOf<UHNKItemDefinition>> UnlockedItems;
 	

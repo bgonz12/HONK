@@ -3,11 +3,11 @@
 
 #include "Settings/HNKTourDeveloperSettings.h"
 
-/*bool UHNKTourDeveloperSettings::GetTourLevelDefinition(const FGameplayTag& LevelTag,  FHNKTourLevelDefinition& OutLevel)
+bool UHNKTourDeveloperSettings::GetTourLevelDefinition(const TSoftObjectPtr<UWorld> Level,  FHNKTourLevelDefinition& OutLevel)
 {
 	for (const FHNKTourLevelDefinition& TourLevelDefinition : TourLevels)
 	{
-		if (TourLevelDefinition.LevelTag == LevelTag)
+		if (TourLevelDefinition.Level == Level)
 		{
 			OutLevel = TourLevelDefinition;
 			return true;
@@ -15,4 +15,4 @@
 	}
 	
 	return false;
-}*/
+}

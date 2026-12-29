@@ -25,16 +25,11 @@ public:
 	//~Begin AActor
 	virtual void BeginPlay() override;
 	//~End AActor
-
-	FGameplayTag GetLevelTag();
 	
 protected:
 	void InitializeGoalActors();
 	
 protected:
-	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Goal Manager")
-	FGameplayTag LevelTag;
-	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Goal Manager")
 	TArray<AHNKGoalActor*> GoalActors;
 };

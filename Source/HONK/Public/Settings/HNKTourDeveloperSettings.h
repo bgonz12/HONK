@@ -30,7 +30,7 @@ struct FHNKTourLevelDefinition
 	
 public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	FGameplayTag LevelTag;
+	TSoftObjectPtr<UWorld> Level;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	FText DisplayName;
@@ -39,17 +39,14 @@ public:
 	TArray<FHNKTourGoalDefinition> Goals;
 };
 
-/**
- *
- */
 UCLASS(Config=Game, defaultconfig, meta = (DisplayName="HONK Tour Settings"))
 class HONK_API UHNKTourDeveloperSettings : public UDeveloperSettings
 {
 	GENERATED_BODY()
 	
 public:
-	//UFUNCTION(BlueprintCallable)
-	//bool GetTourLevelDefinition(const FGameplayTag& LevelTag,  FHNKTourLevelDefinition& OutLevel);
+	UFUNCTION(BlueprintCallable)
+	bool GetTourLevelDefinition(const TSoftObjectPtr<UWorld> Level,  FHNKTourLevelDefinition& OutLevel);
 	
 public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Tour Settings")

@@ -58,7 +58,7 @@ class HONK_API UHNKSaveGame_Tour : public UHNKSaveGame
 
 public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	TMap<FGameplayTag, FHNKTourLevelSaveData> LevelData;
+	TMap<FPrimaryAssetId, FHNKTourLevelSaveData> LevelData;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TArray<TSubclassOf<UHNKItemDefinition>> UnlockedItems;

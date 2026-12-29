@@ -17,6 +17,4 @@ class HONK_API UHNKGameInstance : public UAdvancedFriendsGameInstance
 	GENERATED_BODY()
 	
 protected:
-	UPROPERTY(BlueprintReadOnly, VisibleAnywhere)
-	FGameplayTag CurrentLevelTag;
 };

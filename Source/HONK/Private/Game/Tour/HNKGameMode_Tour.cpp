@@ -36,7 +36,7 @@ void AHNKGameMode_Tour::SaveObject(USaveGame* SaveGame)
 				return;
 			}
 			
-			FHNKTourLevelSaveData& LevelData = SessionSave->LevelData.FindOrAdd(CurrentLevelTag);
+			FHNKTourLevelSaveData& LevelData = SessionSave->LevelData.FindOrAdd(GetWorld()->GetPrimaryAssetId());
 			
 			FHNKPlacedItemSaveData& SaveData = LevelData.PlacedItems.FindOrAdd(Key);
 			SaveData.ItemDef = Value.ItemDef;
@@ -73,7 +73,7 @@ void AHNKGameMode_Tour::LoadObject(USaveGame* SaveGame)
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			
-		FHNKTourLevelSaveData& LevelData = SessionSave->LevelData.FindOrAdd(CurrentLevelTag);
+		FHNKTourLevelSaveData& LevelData = SessionSave->LevelData.FindOrAdd(GetWorld()->GetPrimaryAssetId());
 		for (TPair<FGuid, FHNKPlacedItemSaveData> PlacedItem : LevelData.PlacedItems)
 		{
 			const FGuid& Key = PlacedItem.Key;

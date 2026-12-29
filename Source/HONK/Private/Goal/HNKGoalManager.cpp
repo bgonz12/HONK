@@ -25,11 +25,6 @@ void AHNKGoalManager::BeginPlay()
 	InitializeGoalActors();
 }
 
-FGameplayTag AHNKGoalManager::GetLevelTag()
-{
-	return LevelTag;
-}
-
 void AHNKGoalManager::InitializeGoalActors()
 {
 	if (!HasAuthority())
