@@ -23,6 +23,11 @@
 
 AHNKPlayerCharacter::AHNKPlayerCharacter(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
 {
+	if (USkeletalMeshComponent* MyMesh = GetMesh())
+	{
+		MyMesh->SetGenerateOverlapEvents(true);
+	}
+	
 	HairMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HairMesh"));
 	HairMesh->SetupAttachment(GetMesh());
 	

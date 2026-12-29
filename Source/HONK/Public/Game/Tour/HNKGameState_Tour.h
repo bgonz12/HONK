@@ -50,6 +50,12 @@ public:
 	void BP_CurrentTourStateChanged(const EHNKTourState& NewTourState);
 	
 	UFUNCTION(BlueprintCallable)
+	void AddTotalMoney(int32 TotalMoneyToAdd);
+	
+	UFUNCTION(BlueprintCallable)
+	void SetTotalMoney(int32 InTotalMoney);
+	
+	UFUNCTION(BlueprintCallable)
 	void SetCurrentMoney(int32 InCurrentMoney);
 	
 	UFUNCTION(BlueprintCallable)
@@ -63,7 +69,7 @@ protected:
 	void OnRep_CurrentTourState();
 	
 	UFUNCTION()
-	void OnRep_CurrentMoney();
+	void OnRep_Money();
 	
 	UFUNCTION()
 	void OnRep_TotalScore();
@@ -82,10 +88,10 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_CurrentTourState, BlueprintReadOnly, VisibleAnywhere)
 	EHNKTourState CurrentTourState = EHNKTourState::TS_None;
 	
-	UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere)
+	UPROPERTY(ReplicatedUsing = OnRep_Money, BlueprintReadWrite, EditAnywhere)
 	int32 TotalMoney = 0;
 	
-	UPROPERTY(ReplicatedUsing = OnRep_CurrentMoney, BlueprintReadWrite, EditAnywhere)
+	UPROPERTY(ReplicatedUsing = OnRep_Money, BlueprintReadWrite, EditAnywhere)
 	int32 CurrentMoney = 0;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)

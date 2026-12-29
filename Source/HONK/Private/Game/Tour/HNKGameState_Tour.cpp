@@ -52,10 +52,21 @@ void AHNKGameState_Tour::SetTimeRemaining(float InTimeRemaining)
 	TimeRemaining = InTimeRemaining;
 }
 
+void AHNKGameState_Tour::AddTotalMoney(int32 TotalMoneyToAdd)
+{
+	SetTotalMoney(TotalMoney + TotalMoneyToAdd);
+}
+
+void AHNKGameState_Tour::SetTotalMoney(int32 InTotalMoney)
+{
+	TotalMoney = InTotalMoney;
+	OnRep_Money();
+}
+
 void AHNKGameState_Tour::SetCurrentMoney(int32 InCurrentMoney)
 {
 	CurrentMoney = InCurrentMoney;
-	OnRep_CurrentMoney();
+	OnRep_Money();
 }
 
 void AHNKGameState_Tour::AddToTotalScore(int32 ScoreToAdd)
@@ -69,7 +80,7 @@ void AHNKGameState_Tour::OnRep_CurrentTourState()
 	OnTourStateChanged.Broadcast(this, CurrentTourState);
 }
 
-void AHNKGameState_Tour::OnRep_CurrentMoney()
+void AHNKGameState_Tour::OnRep_Money()
 {
 	OnMoneyChanged.Broadcast(this);
 }
@@ -112,17 +123,19 @@ void AHNKGameState_Tour::Server_PlayerUnreadyUp(APlayerController* PlayerControl
 
 void AHNKGameState_Tour::SaveObject(USaveGame* SaveGame)
 {
-	if (UHNKSaveGame_Tour* SessionSave = Cast<UHNKSaveGame_Tour>(SaveGame))
+	if (UHNKSaveGame_Tour* TourSave = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
-		SessionSave->TotalMoney = TotalMoney;
+		FHNKTourLevelSaveData& LevelData = TourSave->LevelData.FindOrAdd(GetWorld()->GetPrimaryAssetId());
+		LevelData.TotalMoney = TotalMoney;
 	}
 }
 
 void AHNKGameState_Tour::LoadObject(USaveGame* SaveGame)
 {
-	if (UHNKSaveGame_Tour* SessionSave = Cast<UHNKSaveGame_Tour>(SaveGame))
+	if (UHNKSaveGame_Tour* TourSave = Cast<UHNKSaveGame_Tour>(SaveGame))
 	{
-		TotalMoney = SessionSave->TotalMoney;
+		FHNKTourLevelSaveData& LevelData = TourSave->LevelData.FindOrAdd(GetWorld()->GetPrimaryAssetId());
+		TotalMoney = LevelData.TotalMoney;
 		SetCurrentMoney(TotalMoney);
 	}
 }

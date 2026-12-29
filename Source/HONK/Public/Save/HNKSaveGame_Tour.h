@@ -35,6 +35,17 @@ public:
 	FTransform PlacedTransform;
 };
 
+
+USTRUCT(BlueprintType)
+struct FHNKCollectableItemSaveData
+{
+	GENERATED_BODY()
+	
+public:
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	bool bCollected;
+};
+
 USTRUCT(BlueprintType)
 struct FHNKTourLevelSaveData
 {
@@ -46,6 +57,12 @@ public:
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TMap<FGuid, FHNKPlacedItemSaveData> PlacedItems;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TMap<FGuid, FHNKCollectableItemSaveData> CollectableItems;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	int32 TotalMoney = 0;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	int32 SpentMoney = 0;
@@ -63,6 +80,4 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TArray<TSubclassOf<UHNKItemDefinition>> UnlockedItems;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	int32 TotalMoney = 0;
 };
