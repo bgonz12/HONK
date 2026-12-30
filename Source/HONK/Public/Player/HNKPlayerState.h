@@ -32,6 +32,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void EndCombo();
 	
+	UFUNCTION(Server, Reliable, BlueprintCallable)
+	void Server_RefundAllPlacedItems();
+	
 protected:
 	UFUNCTION(Server, Reliable)
 	void Server_TryTriggerGag(UHNKGagDataAsset* GagData);

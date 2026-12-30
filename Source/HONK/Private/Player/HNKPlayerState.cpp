@@ -1,10 +1,11 @@
 // HONK Includes
 #include "Player/HNKPlayerState.h"
-#include "Gameplay/HNKGagDataAsset.h"
 
 // Engine Includes
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "Game/Tour/HNKGameState_Tour.h"
+#include "Kismet/GameplayStatics.h"
 
 AHNKPlayerState::AHNKPlayerState()
 {
@@ -54,4 +55,12 @@ void AHNKPlayerState::ScoreGag_Implementation(UHNKGagDataAsset* GagData)
 void AHNKPlayerState::EndCombo()
 {
 	BP_EndCombo();
+}
+
+void AHNKPlayerState::Server_RefundAllPlacedItems_Implementation()
+{
+	if (AHNKGameState_Tour* GameState = Cast<AHNKGameState_Tour>(UGameplayStatics::GetGameState(this)))
+	{
+		GameState->RefundAllPlacedItems();
+	}
 }

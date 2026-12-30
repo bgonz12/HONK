@@ -5,9 +5,7 @@
 #include "CoreMinimal.h"
 
 // HONK Includes
-#include "GameplayTagContainer.h"
 #include "Game/HNKGameMode.h"
-#include "Inventory/HNKInventoryTypes.h"
 #include "Save/HNKSaveableObjectInterface.h"
 
 #include "HNKGameMode_Tour.generated.h"
@@ -35,16 +33,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void UnlockItem(TSubclassOf<UHNKItemDefinition> InItemDef);
 	
-	UFUNCTION(BlueprintCallable)
-	void UpdatePlacedItemTransform(const FGuid& Guid, const FTransform& InTransform);
-	
 protected:
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (EditCondition=bOverrideUnlockedItems))
 	TArray<TSubclassOf<UHNKItemDefinition>> UnlockedItems;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	bool bOverrideUnlockedItems = false;
-	
-	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
-	TMap<FGuid, FHNKPlacedItemData> PlacedItems;
 };

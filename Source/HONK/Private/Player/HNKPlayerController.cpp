@@ -4,6 +4,9 @@
 
 // Engine Includes
 #include "AbilitySystemGlobals.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputMappingContext.h"
 #include "Game/HNKGameState.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -66,6 +69,33 @@ void AHNKPlayerController::BeginPlayingState()
 bool AHNKPlayerController::ArePlayerDependenciesReady()
 {
 	return bPlayerDependenciesReady;
+}
+
+void AHNKPlayerController::SetInputContextMode(EHNKInputMappingContextMode InInputContextMode)
+{
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(this->GetLocalPlayer());
+	if(!Subsystem)
+	{
+		return;
+	}
+	
+	if (FHNKInputMappingContextSet* CurrentContextSet = InputMappingContexts.Find(CurrentInputMappingContextMode))
+	{
+		for (UInputMappingContext* InputMappingContext : CurrentContextSet->Contexts)
+		{
+			Subsystem->RemoveMappingContext(InputMappingContext);
+		}
+	}
+	
+	if (FHNKInputMappingContextSet* CurrentContextSet = InputMappingContexts.Find(InInputContextMode))
+	{
+		for (UInputMappingContext* InputMappingContext : CurrentContextSet->Contexts)
+		{
+			Subsystem->AddMappingContext(InputMappingContext, 0);
+		}
+	}
+	
+	CurrentInputMappingContextMode = InInputContextMode;
 }
 
 void AHNKPlayerController::TryHandlePlayerDependenciesReady()

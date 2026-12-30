@@ -6,6 +6,7 @@
 
 // HONK Includes
 #include "Game/HNKGameState.h"
+#include "Inventory/HNKInventoryTypes.h"
 #include "Save/HNKSaveableObjectInterface.h"
 
 #include "HNKGameState_Tour.generated.h"
@@ -49,6 +50,15 @@ public:
 	UFUNCTION(BlueprintImplementableEvent)
 	void BP_CurrentTourStateChanged(const EHNKTourState& NewTourState);
 	
+	// Shop functions
+	UFUNCTION(BlueprintCallable)
+	void TryPurchaseItem(TSubclassOf<UHNKItemDefinition> ItemDef, const FTransform& Transform);
+	
+	UFUNCTION(BlueprintCallable)
+	void UpdatePlacedItemTransform(const FGuid& Guid, const FTransform& InTransform);
+	
+	void RefundAllPlacedItems();
+	
 	UFUNCTION(BlueprintCallable)
 	void AddTotalMoney(int32 TotalMoneyToAdd);
 	
@@ -58,6 +68,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetCurrentMoney(int32 InCurrentMoney);
 	
+	// Time/Score functions
 	UFUNCTION(BlueprintCallable)
 	void SetTimeRemaining(float InTimeRemaining);
 
@@ -87,6 +98,9 @@ public:
 protected:
 	UPROPERTY(ReplicatedUsing = OnRep_CurrentTourState, BlueprintReadOnly, VisibleAnywhere)
 	EHNKTourState CurrentTourState = EHNKTourState::TS_None;
+	
+	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
+	TMap<FGuid, FHNKPlacedItemData> PlacedItems;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Money, BlueprintReadWrite, EditAnywhere)
 	int32 TotalMoney = 0;

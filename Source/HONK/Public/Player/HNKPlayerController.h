@@ -8,7 +8,27 @@
 // HONK Includes
 #include "HNKPlayerController.generated.h"
 
+class UInputMappingContext;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHNKPlayerDependenciesReady, const AHNKPlayerController*, HNKPlayerController);
+
+UENUM(BlueprintType)
+enum class EHNKInputMappingContextMode : uint8
+{
+	IMCM_None UMETA(DisplayName="None"),
+	IMCM_Default UMETA(DisplayName = "Default"),
+	IMCM_BuildMode UMETA(DisplayName = "Build Mode")
+};
+
+USTRUCT(BlueprintType)
+struct FHNKInputMappingContextSet
+{
+	GENERATED_BODY()
+	
+public:
+	UPROPERTY(EditAnywhere)
+	TArray<TObjectPtr<UInputMappingContext>> Contexts;
+};
 
 UCLASS()
 class HONK_API AHNKPlayerController : public APlayerController, public IAbilitySystemInterface
@@ -44,6 +64,9 @@ public:
 	UFUNCTION(Server, Reliable, BlueprintCallable, Category = "HNKPlayerController|Pawn")
 	void Server_ReadyUp();
 	
+	UFUNCTION(BlueprintCallable)
+	void SetInputContextMode(EHNKInputMappingContextMode InInputContextMode);
+	
 protected:
 	virtual void TryHandlePlayerDependenciesReady();
 	
@@ -54,5 +77,10 @@ public:
 	FHNKPlayerDependenciesReady OnPlayerDependenciesReady;
 	
 protected:
+	UPROPERTY(EditDefaultsOnly)
+	TMap<EHNKInputMappingContextMode, FHNKInputMappingContextSet> InputMappingContexts;
+	
+	EHNKInputMappingContextMode CurrentInputMappingContextMode = EHNKInputMappingContextMode::IMCM_None;
+	
 	bool bPlayerDependenciesReady = false;
 };
