@@ -10,7 +10,7 @@
 
 class UInputMappingContext;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHNKPlayerDependenciesReady, const AHNKPlayerController*, HNKPlayerController);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHNKPlayerDependenciesReady, AHNKPlayerController*, HNKPlayerController);
 
 UENUM(BlueprintType)
 enum class EHNKInputMappingContextMode : uint8
