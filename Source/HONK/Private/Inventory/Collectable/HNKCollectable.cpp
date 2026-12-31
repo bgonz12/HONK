@@ -19,8 +19,8 @@ AHNKCollectable::AHNKCollectable()
 	SetRootComponent(SceneRoot);
 	
 	SphereComponent = CreateDefaultSubobject<USphereComponent>(TEXT("SphereComponent"));
-	SphereComponent->SetSphereRadius(75.f);
-	SphereComponent->SetRelativeLocation(FVector(0.f, 0.f, 75.f));
+	SphereComponent->SetSphereRadius(125.f);
+	SphereComponent->SetRelativeLocation(FVector(0.f, 0.f, 125.f));
 	SphereComponent->SetCollisionProfileName("OverlapAllDynamic");
 	SphereComponent->SetupAttachment(RootComponent);
 }
